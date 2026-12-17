@@ -1,5 +1,7 @@
 # Analytics playground
 
+**Live:** [https://hafizzain502.github.io/analytics-playground/](https://hafizzain502.github.io/analytics-playground/)
+
 Three decisions, three datasets. A static site where you can test three analytics projects in under a minute: sign off a reconciliation (or not), separate channel mix from a real retention decline, and step through a morning of data loads until an incident is verified as recovered.
 
 Every dataset is synthetic and fictional. The browser does not query a database: it runs small JavaScript ports of each source repository's written rules on fixed example inputs, and parity tests check the ports against the outputs exported by the Python code.

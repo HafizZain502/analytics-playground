@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "build:static": "node scripts/build-static.mjs",
     "sync:fixtures": "node scripts/sync-fixtures.mjs"
   }

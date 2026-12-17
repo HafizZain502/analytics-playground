@@ -19,6 +19,6 @@ jobs:
         with:
           node-version: "24"
       - name: Parity, fixture and site tests
-        run: node --test tests/
+        run: node --test "tests/*.test.mjs"
       - name: Static no-JS text matches the code
         run: node scripts/build-static.mjs --check

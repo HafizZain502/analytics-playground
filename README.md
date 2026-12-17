@@ -34,7 +34,7 @@ Without JavaScript, every page still shows the decision, the answer and the key 
 [`tests/site.test.mjs`](tests/site.test.mjs) also checks that the fixture copies match their recorded SHA-256, that the no-JS text is current, that every local link is relative and resolves, and that no page loads anything from another origin.
 
 ```sh
-node --test tests/
+node --test "tests/*.test.mjs"
 ```
 
 Node 22 or later, no dependencies. CI runs the same command ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) with read-only permissions.
@@ -60,7 +60,7 @@ The fixtures have one source of truth: the `data/playground/` folder of each sou
    ```sh
    node scripts/sync-fixtures.mjs            # or: --sources /path/to/parent
    node scripts/build-static.mjs
-   node --test tests/
+   node --test "tests/*.test.mjs"
    ```
 
 `sync-fixtures.mjs` refuses to copy a fixture whose SHA-256 differs from its source manifest or that has uncommitted changes. It records each source repo's `git rev-parse HEAD` in [`data/manifest.json`](data/manifest.json). `node scripts/sync-fixtures.mjs --check` reports stale copies without writing anything.

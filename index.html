@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics playground</title>
+<meta name="description" content="Three decisions, three datasets: reconciliation, retention and data-quality monitoring experiments on synthetic data, running in your browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-current="page"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="3" y1="20" x2="25" y2="8" stroke="currentColor" stroke-width="1.5" opacity=".45"/><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="11" cy="16" r="2.2" fill="currentColor"/><circle cx="17" cy="13" r="2.2" fill="currentColor"/><circle cx="22" cy="20" r="2.6" fill="#B4532A"/></svg><span>Analytics playground<small>Three decisions, three datasets</small></span></a>
+    <nav aria-label="Experiments">
+      <ul class="switcher">
+        <li><a href="reconciliation/">Reconciliation</a></li>
+        <li><a href="retention/">Retention</a></li>
+        <li><a href="monitoring/">Monitoring</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow">Decision 1 of 3 · Reconciliation</p>
+  <h1>Both reports total 100.00. Would you sign off?</h1>
+  <ul class="labels" aria-label="About the data">
+    <li class="tag">Synthetic data</li>
+    <li class="tag live">Computed in your browser</li>
+  </ul>
+  <div class="toolbar">
+    <a class="btn" href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/sql/02_key_result.sql">View source <span class="small muted file">(sql/02_key_result.sql)</span></a>
+    <button type="button" class="btn needs-js" id="reset" hidden>Reset</button>
+    <a class="btn" href="data/reconciliation.json" download="reconciliation-example.json">Download example <span class="small muted">(JSON)</span></a>
+  </div>
+  <p id="load-error" class="callout bad" hidden role="alert">The example data could not be loaded (<span data-msg></span>). Open "Show the answer" below instead.</p>
+
+  <div class="grid-2">
+    <figure id="totals-figure">
+      <!-- static:home-totals --><svg class="chart" viewBox="0 0 360 170" role="img" aria-labelledby="totals-title totals-desc"><title id="totals-title">Totals by report</title><desc id="totals-desc">Two bars of equal length: report A 100.00 and report B 100.00.</desc><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bar-exception"/><line x1="0" y1="0" x2="0" y2="6" stroke-width="2.5" class="fill-surface" style="stroke:var(--surface)"/></pattern></defs><text x="0" y="16" font-size="14" font-weight="600">report A: 100.00</text><rect x="0" y="24" width="352" height="30" rx="2" class="bar-neutral"/><text x="0" y="96" font-size="14" font-weight="600">report B: 100.00</text><rect x="0" y="104" width="352" height="30" rx="2" class="bar-neutral"/></svg><!-- /static:home-totals -->
+      <figcaption>Report A and report B, one month of orders. Amounts in USD.</figcaption>
+    </figure>
+    <div>
+      <form id="answer-form" class="needs-js" hidden onsubmit="return false">
+        <fieldset>
+          <legend>Your call</legend>
+          <div class="choices">
+            <div class="choice"><input type="radio" name="answer" id="ans-yes" value="yes"><label for="ans-yes">Yes, sign off</label></div>
+            <div class="choice"><input type="radio" name="answer" id="ans-no" value="no"><label for="ans-no">Not yet</label></div>
+          </div>
+        </fieldset>
+      </form>
+      <div id="verdict" aria-live="polite"></div>
+      <details class="no-js-only">
+        <summary>Show the answer</summary>
+        <!-- static:home-verdict --><div class="callout ok"><p><strong>Not yet.</strong> The totals agree, but the reports do not.</p><p>The net gap is 0.00, yet only 1 of 3 keys match (O1). Two exceptions cancel out:</p><ul><li><span class="key">O2</span> (40.00) is only in report A</li><li><span class="key">O3</span> (40.00) is only in report B</li></ul><p>Equal totals are never a clean match on their own. Run status: <strong>exceptions</strong>.</p></div><!-- /static:home-verdict -->
+      </details>
+      <p><a href="reconciliation/">Open the reconciliation experiment</a>: unmatched keys, a late refund with an adjustable cutoff, and a source-to-ledger trace.</p>
+    </div>
+  </div>
+
+  <section aria-labelledby="pick-h" class="panel">
+    <h2 id="pick-h">Three decisions, three datasets</h2>
+    <p>Each experiment uses a small, fixed synthetic dataset exported from its source repository, where the same rules run in Python and SQL. Nothing is uploaded and nothing leaves this page.</p>
+    <ul class="home-list">
+      <li>
+        <h3><a href="reconciliation/">Reconciliation: would you sign off?</a></h3>
+        <p>Two totals agree, but the keys do not. Expand the unmatched keys, move the cutoff for a refund booked after midnight in another time zone, and trace one order from processor to ledger.</p>
+        <p class="small muted">Computed in your browser · source: <a href="https://github.com/HafizZain502/reconciliation-workbench">reconciliation-workbench</a></p>
+      </li>
+      <li>
+        <h3><a href="retention/">Retention: did the product get worse?</a></h3>
+        <p>Return fell from 44% to 26%. Change the channel mix and the within-channel rates separately, and compare observed with standardized return side by side. Switch to a real decline and to an immature cohort.</p>
+        <p class="small muted">Counts precomputed from the Python repo, formulas computed in your browser · source: <a href="https://github.com/HafizZain502/retention-cohort-lab">retention-cohort-lab</a></p>
+      </li>
+      <li>
+        <h3><a href="monitoring/">Monitoring: did west load?</a></h3>
+        <p>The job reported success at 06:15. Step through the morning, remove a region, pause and retry the upstream job, and verify recovery against an event log with one incident and an explicit cause.</p>
+        <p class="small muted">Checks and incidents computed in your browser from per-step counts precomputed in Python · source: <a href="https://github.com/HafizZain502/data-quality-incident-lab">data-quality-incident-lab</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="trust-h" class="panel">
+    <h2 id="trust-h">What you are looking at</h2>
+    <p>Every dataset is synthetic and fictional. The browser does not query a database: it runs small JavaScript ports of each repository's written rules on fixed example inputs, and parity tests check those ports against the outputs exported by the Python code. Where a page shows a value precomputed in Python instead of calculating it, the page says so.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>All data on this site is synthetic and fictional. Nothing here queries a production system, and the pages make no requests outside this site.</p>
+    <p>Fixture revisions: <span id="revisions"><a href="data/manifest.json">data/manifest.json</a></span>.</p>
+    <p>Built by <a href="https://zainwaheed.com/">Zain Waheed</a>. Source: <a href="https://github.com/HafizZain502/analytics-playground">analytics-playground</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>

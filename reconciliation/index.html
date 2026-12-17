@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconciliation: would you sign off? · Analytics playground</title>
+<meta name="description" content="Two reports with the same total, a late refund across time zones and a month of fictional ledger data. Synthetic data, computed in your browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="3" y1="20" x2="25" y2="8" stroke="currentColor" stroke-width="1.5" opacity=".45"/><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="11" cy="16" r="2.2" fill="currentColor"/><circle cx="17" cy="13" r="2.2" fill="currentColor"/><circle cx="22" cy="20" r="2.6" fill="#B4532A"/></svg><span>Analytics playground<small>Three decisions, three datasets</small></span></a>
+    <nav aria-label="Experiments">
+      <ul class="switcher">
+        <li><a href="../reconciliation/" aria-current="page">Reconciliation</a></li>
+        <li><a href="../retention/">Retention</a></li>
+        <li><a href="../monitoring/">Monitoring</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow">Experiment 1 of 3 · Reconciliation</p>
+  <h1>Both reports total 100.00. Would you sign off?</h1>
+  <ul class="labels" aria-label="About the data">
+    <li class="tag">Synthetic data</li>
+    <li class="tag live">Computed in your browser</li>
+    <li class="tag pre">Parity-tested against the Python repo</li>
+  </ul>
+  <div class="toolbar">
+    <a class="btn" href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/sql/02_key_result.sql">View source <span class="small muted file">(sql/02_key_result.sql)</span></a>
+    <button type="button" class="btn needs-js" id="reset" hidden>Reset</button>
+    <a class="btn" href="../data/reconciliation.json" download="reconciliation-example.json">Download example <span class="small muted">(JSON)</span></a>
+  </div>
+  <p id="load-error" class="callout bad" hidden role="alert">The example data could not be loaded (<span data-msg></span>). The text and tables on this page still show the results.</p>
+
+  <section aria-labelledby="decide-h">
+    <h2 id="decide-h" class="visually-hidden">The decision</h2>
+    <div class="grid-2">
+      <figure id="totals-figure">
+        <!-- static:recon-totals --><svg class="chart" viewBox="0 0 360 170" role="img" aria-labelledby="totals-title totals-desc"><title id="totals-title">Totals by report</title><desc id="totals-desc">Two bars of equal length: report A 100.00 and report B 100.00.</desc><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bar-exception"/><line x1="0" y1="0" x2="0" y2="6" stroke-width="2.5" class="fill-surface" style="stroke:var(--surface)"/></pattern></defs><text x="0" y="16" font-size="14" font-weight="600">report A: 100.00</text><rect x="0" y="24" width="352" height="30" rx="2" class="bar-neutral"/><text x="0" y="96" font-size="14" font-weight="600">report B: 100.00</text><rect x="0" y="104" width="352" height="30" rx="2" class="bar-neutral"/></svg><!-- /static:recon-totals -->
+        <figcaption>Report A and report B, one month of orders. Amounts in USD.</figcaption>
+      </figure>
+      <div>
+        <form id="answer-form" class="needs-js" hidden onsubmit="return false">
+          <fieldset>
+            <legend>Your call</legend>
+            <div class="choices">
+              <div class="choice"><input type="radio" name="answer" id="ans-yes" value="yes"><label for="ans-yes">Yes, sign off</label></div>
+              <div class="choice"><input type="radio" name="answer" id="ans-no" value="no"><label for="ans-no">Not yet</label></div>
+            </div>
+          </fieldset>
+        </form>
+        <div id="verdict" aria-live="polite"></div>
+        <details class="no-js-only">
+          <summary>Show the answer</summary>
+          <!-- static:recon-verdict --><div class="callout ok"><p><strong>Not yet.</strong> The totals agree, but the reports do not.</p><p>The net gap is 0.00, yet only 1 of 3 keys match (O1). Two exceptions cancel out:</p><ul><li><span class="key">O2</span> (40.00) is only in report A</li><li><span class="key">O3</span> (40.00) is only in report B</li></ul><p>Equal totals are never a clean match on their own. Run status: <strong>exceptions</strong>.</p></div><!-- /static:recon-verdict -->
+        </details>
+      </div>
+    </div>
+
+    <h3>Key by key</h3>
+    <div id="keys-two">
+      <!-- static:recon-keys-two --><div class="table-wrap" tabindex="0" role="region" aria-label="Each key in both reports (USD)"><table><caption>Each key in both reports (USD)</caption><thead><tr><th scope="col">Key</th><th scope="col" class="num">report A</th><th scope="col" class="num">report B</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row" class="key">O1</th><td class="num">60.00</td><td class="num">60.00</td><td><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> Matched</span></td></tr><tr class="exception"><th scope="row" class="key">O2</th><td class="num">40.00</td><td class="num">no line</td><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in report B</span></td></tr><tr class="exception"><th scope="row" class="key">O3</th><td class="num">no line</td><td class="num">40.00</td><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in report A</span></td></tr></tbody><tfoot><tr><th scope="row">Total</th><td class="num">100.00</td><td class="num">100.00</td><td>Net gap 0.00</td></tr></tfoot></table></div><!-- /static:recon-keys-two -->
+    </div>
+    <h3>Unmatched keys</h3>
+    <p class="small muted">Open a key to see the rows behind it.</p>
+    <div id="unmatched-two">
+      <!-- static:recon-unmatched-two --><details><summary><span class="key">O2</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in report B</span></summary><p>O2 has 40.00 in report A and no line in report B.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key O2"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>report A</td><td class="mono">A-2</td><td class="num">40.00</td><td class="mono">2026-11-12T09:00:00Z</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">O3</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in report A</span></summary><p>O3 has 40.00 in report B and no line in report A.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key O3"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>report B</td><td class="mono">B-2</td><td class="num">40.00</td><td class="mono">2026-11-12T09:05:00Z</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><!-- /static:recon-unmatched-two -->
+    </div>
+  </section>
+
+  <section aria-labelledby="late-h" class="panel">
+    <p class="eyebrow">Part 2</p>
+    <h2 id="late-h">A refund after midnight, somewhere else</h2>
+    <p class="lede">The processor and the ledger differ by 35.00. How much of it is real?</p>
+    <p>The processor books in UTC. The ledger books in UTC+05:00, so the same local midnight is five hours earlier in UTC. Move the reporting cutoff and watch which part of the gap is a known timing item and which part is a missing entry.</p>
+    <div class="grid-2">
+      <div>
+        <div class="control needs-js" hidden>
+          <label for="cutoff">Reporting cutoff, local time on 1 Dec 2026 <output id="cutoff-out" for="cutoff">00:00</output></label>
+          <input type="range" id="cutoff" min="0" max="120" step="15" value="0" aria-describedby="cutoff-hint">
+          <div class="scale" aria-hidden="true"><span>00:00</span><span>01:00</span><span>02:00</span></div>
+          <span class="hint" id="cutoff-hint">Steps of 15 minutes. The 00:00, 00:30, 00:45 and 01:00 results are also exported by the Python repo and checked by the parity tests.</span>
+          <p class="small" id="cutoff-parity" aria-live="polite"></p>
+        </div>
+        <ul class="stats" id="gap-stats">
+          <!-- static:recon-gap-stats --><li class="stat bad"><span class="k">Net gap</span><span class="v">−35.00</span></li><li class="stat"><span class="k">Timing explained</span><span class="v">−20.00</span></li><li class="stat bad"><span class="k">Unexplained</span><span class="v">−15.00</span></li><!-- /static:recon-gap-stats -->
+        </ul>
+        <p id="gap-sentence" aria-live="polite">
+          <!-- static:recon-gap-sentence -->At a 00:00 cutoff the processor and the ledger differ by −35.00. −20.00 is a known timing item (O4): the ledger booked it after its cutoff, inside the lookahead. −15.00 is unexplained (O5): no entry on the other side accounts for it, at any cutoff in the lookahead.<!-- /static:recon-gap-sentence -->
+        </p>
+      </div>
+      <figure id="gap-figure">
+        <!-- static:recon-gap-chart --><svg class="chart" viewBox="0 0 360 166" role="img" aria-labelledby="gap-title gap-desc"><title id="gap-title">How the gap splits</title><desc id="gap-desc">Net gap −35.00 equals timing −20.00 plus unexplained −15.00.</desc><text x="0" y="22" font-size="13">Net gap</text><rect x="0" y="30" width="230" height="20" rx="2" class="bar-neutral"/><text x="238" y="45" font-size="14" font-weight="600" class="mono">−35.00</text><text x="0" y="74" font-size="13">Timing (books after the cutoff)</text><rect x="0" y="82" width="131.42857142857142" height="20" rx="2" class="bar-accent"/><text x="139.42857142857142" y="97" font-size="14" font-weight="600" class="mono">−20.00</text><text x="0" y="126" font-size="13">Unexplained (no matching entry)</text><rect x="0" y="134" width="98.57142857142857" height="20" rx="2" class="bar-exception"/><text x="106.57142857142857" y="149" font-size="14" font-weight="600" class="mono">−15.00</text></svg><!-- /static:recon-gap-chart -->
+        <figcaption>USD. Timing items book after the cutoff and inside the 7-day lookahead. Unexplained amounts have no counterpart at all.</figcaption>
+      </figure>
+    </div>
+    <div id="keys-late">
+      <!-- static:recon-keys-late --><div class="table-wrap" tabindex="0" role="region" aria-label="Keys at a 00:00 cutoff (USD)"><table><caption>Keys at a 00:00 cutoff (USD)</caption><thead><tr><th scope="col">Key</th><th scope="col" class="num">processor (UTC) in period</th><th scope="col" class="num">ledger (UTC+05:00) in period</th><th scope="col" class="num">Late (ledger (UTC+05:00))</th><th scope="col" class="num">Gap</th><th scope="col">Status</th></tr></thead><tbody><tr class="exception"><th scope="row" class="key">O4</th><td class="num">60.00</td><td class="num">80.00</td><td class="num">−20.00</td><td class="num">−20.00</td><td><span class="status-word "><span class="glyph" aria-hidden="true">◷</span> Timing (books after the cutoff)</span></td></tr><tr class="exception"><th scope="row" class="key">O5</th><td class="num">35.00</td><td class="num">50.00</td><td class="num">0.00</td><td class="num">−15.00</td><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Amount mismatch</span></td></tr><tr><th scope="row" class="key">O6</th><td class="num">25.00</td><td class="num">25.00</td><td class="num">0.00</td><td class="num">0.00</td><td><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> Matched</span></td></tr></tbody></table></div><!-- /static:recon-keys-late -->
+    </div>
+
+    <h3 id="trace-h">Source-to-ledger trace</h3>
+    <form id="trace-form" class="needs-js" hidden onsubmit="return false">
+      <fieldset>
+        <legend>Trace a key</legend>
+        <div class="choices" id="trace-choices"></div>
+      </fieldset>
+    </form>
+    <div id="trace">
+      <!-- static:recon-trace --><p>Key <strong class="key">O4</strong>: <span class="status-word "><span class="glyph" aria-hidden="true">◷</span> Timing (books after the cutoff)</span></p><div class="table-wrap" tabindex="0" role="region" aria-label="Trace for key O4"><table><caption>Every line for O4 in UTC order. Dashed rows are each side's cutoff, converted to UTC.</caption><thead><tr><th scope="col">UTC</th><th scope="col">processor (UTC)</th><th scope="col">ledger (UTC+05:00)</th></tr></thead><tbody><tr><td class="mono small">2026-11-30 14:00Z</td><td><span class="num">+80.00</span> <span class="small muted mono">4000123412340001</span><br><span class="small">as received 2026-11-30T14:00:00Z</span><br><span class="glyph" aria-hidden="true">●</span> in period</td><td></td></tr><tr><td class="mono small">2026-11-30 14:05Z</td><td></td><td><span class="num">+80.00</span> <span class="small muted mono">JE-0001</span><br><span class="small">as received 2026-11-30T14:05:00Z</span><br><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr class="cutoff"><td class="mono small">2026-11-30 19:00Z</td><td></td><td>Cutoff for ledger (UTC+05:00): 00:00 local (UTC+05:00)</td></tr><tr><td class="mono small">2026-11-30 19:30Z</td><td><span class="num">−20.00</span> <span class="small muted mono">4000123412340002</span><br><span class="small">as received 2026-11-30T19:30:00Z</span><br><span class="glyph" aria-hidden="true">●</span> in period</td><td></td></tr><tr><td class="mono small">2026-11-30 19:40Z</td><td></td><td><span class="num">−20.00</span> <span class="small muted mono">JE-0002</span><br><span class="small">as received 2026-11-30T19:40:00Z</span><br><span class="glyph" aria-hidden="true">◷</span> late: after the cutoff, inside the 7-day lookahead</td></tr><tr class="cutoff"><td class="mono small">2026-12-01 00:00Z</td><td>Cutoff for processor (UTC): 00:00 local (UTC)</td><td></td></tr></tbody></table></div><!-- /static:recon-trace -->
+    </div>
+  </section>
+
+  <section aria-labelledby="sample-h" class="panel">
+    <p class="eyebrow">Part 3</p>
+    <h2 id="sample-h">One month of a fictional merchant</h2>
+    <p>Larkfield Goods (fictional), November 2026: 59 processor lines against 55 ledger lines, in USD and EUR. The sample includes a duplicate row, a conflicting duplicate ID, an unknown amount, a currency mismatch and a key that only matches if leading zeros are dropped (reported as a hint, never applied).</p>
+    <form id="sample-form" class="needs-js" hidden onsubmit="return false">
+      <fieldset>
+        <legend>Cutoff</legend>
+        <div class="choices">
+          <div class="choice"><input type="radio" name="sample-cutoff" id="sc-0000" value="2026-12-01T00:00" checked><label for="sc-0000">00:00 local</label></div>
+          <div class="choice"><input type="radio" name="sample-cutoff" id="sc-0100" value="2026-12-01T01:00"><label for="sc-0100">01:00 local</label></div>
+        </div>
+      </fieldset>
+    </form>
+    <div id="sample-summary">
+      <!-- static:recon-sample --><div class="grid-2"><div class="table-wrap" tabindex="0" role="region" aria-label="Keys by status"><table><caption>42 keys by status (run status: exceptions)</caption><thead><tr><th scope="col">Status</th><th scope="col" class="num">Keys</th></tr></thead><tbody><tr><td><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> Matched</span></td><td class="num">33</td></tr><tr class="exception"><td><span class="status-word "><span class="glyph" aria-hidden="true">◷</span> Timing (books after the cutoff)</span></td><td class="num">2</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in processor net</span></td><td class="num">1</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in ledger</span></td><td class="num">2</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Amount mismatch</span></td><td class="num">1</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Currency mismatch</span></td><td class="num">1</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Unknown amount</span></td><td class="num">1</td></tr><tr class="exception"><td><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Ambiguous duplicate ID</span></td><td class="num">1</td></tr></tbody></table></div><div class="table-wrap" tabindex="0" role="region" aria-label="Totals by currency"><table><caption>Totals by currency. Currencies are never added together.</caption><thead><tr><th scope="col">Cur.</th><th scope="col" class="num">processor net</th><th scope="col" class="num">ledger</th><th scope="col" class="num">Net gap</th><th scope="col" class="num">Timing</th><th scope="col" class="num">Unexplained</th><th scope="col" class="num">Not attributed</th></tr></thead><tbody><tr><th scope="row">EUR</th><td class="num">396.21</td><td class="num">297.21</td><td class="num">99.00</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">99.00</td></tr><tr><th scope="row">USD</th><td class="num">3520.32</td><td class="num">3418.25</td><td class="num">102.07</td><td class="num">44.50</td><td class="num">27.49</td><td class="num">30.08</td></tr></tbody></table></div></div><!-- /static:recon-sample -->
+    </div>
+    <h3>Exceptions</h3>
+    <div id="sample-exceptions">
+      <!-- static:recon-sample-exceptions --><details><summary><span class="key">000739</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in ledger</span></summary><p>000739 has 43.10 in processor net and no line in ledger. Hint (not applied): possible match if leading zeros were ignored: 739.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key 000739"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000054</td><td class="num">43.10</td><td class="mono">2026-11-25T17:01:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">739</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in processor net</span></summary><p>739 has 43.10 in ledger and no line in processor net. Hint (not applied): possible match if leading zeros were ignored: 000739.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key 739"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>ledger</td><td class="mono">JE-00050</td><td class="num">43.10</td><td class="mono">2026-11-25T22:04:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">M5038</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Currency mismatch</span></summary><p>M5038: Currency mismatch. Amounts are withheld until the issue is resolved.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key M5038"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000053</td><td class="num">99.00</td><td class="mono">2026-11-09T08:02:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00049</td><td class="num">107.42</td><td class="mono">2026-11-09T13:22:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">W-10031</span> <span class="status-word "><span class="glyph" aria-hidden="true">◷</span> Timing (books after the cutoff)</span></summary><p>W-10031 differs by −20.00 inside the period, and the difference is fully explained by a line that books after the cutoff.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10031"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000043</td><td class="num">80.00</td><td class="mono">2026-11-30T14:00:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>processor net</td><td class="mono">4000000000000044</td><td class="num">−20.00</td><td class="mono">2026-11-30T19:30:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00043</td><td class="num">80.00</td><td class="mono">2026-11-30T19:05:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00044</td><td class="num">−20.00</td><td class="mono">2026-12-01T00:40:00+05:00</td><td><span class="glyph" aria-hidden="true">◷</span> late: after the cutoff, inside the 7-day lookahead</td></tr></tbody></table></div></details><details><summary><span class="key">W-10032</span> <span class="status-word "><span class="glyph" aria-hidden="true">◷</span> Timing (books after the cutoff)</span></summary><p>W-10032 differs by 64.50 inside the period, and the difference is fully explained by a line that books after the cutoff.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10032"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000045</td><td class="num">64.50</td><td class="mono">2026-11-30T21:02:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00045</td><td class="num">64.50</td><td class="mono">2026-12-01T02:10:00+05:00</td><td><span class="glyph" aria-hidden="true">◷</span> late: after the cutoff, inside the 7-day lookahead</td></tr></tbody></table></div></details><details><summary><span class="key">W-10033</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Amount mismatch</span></summary><p>W-10033 differs by −12.50; −12.50 of it is not explained by any late line.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10033"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000046</td><td class="num">50.00</td><td class="mono">2026-11-22T10:03:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>processor net</td><td class="mono">4000000000000047</td><td class="num">−12.50</td><td class="mono">2026-11-25T10:00:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00046</td><td class="num">50.00</td><td class="mono">2026-11-22T15:16:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">W-10034</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Missing in ledger</span></summary><p>W-10034 has 39.99 in processor net and no line in ledger.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10034"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000048</td><td class="num">39.99</td><td class="mono">2026-11-18T16:04:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr></tbody></table></div></details><details><summary><span class="key">W-10036</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Ambiguous duplicate ID</span></summary><p>W-10036: Ambiguous duplicate ID. Amounts are withheld until the issue is resolved.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10036"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000050</td><td class="num">60.00</td><td class="mono">2026-11-15T09:02:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>processor net</td><td class="mono">4000000000000051</td><td class="num">50.00</td><td class="mono">2026-11-16T09:00:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-90036</td><td class="num">60.00</td><td class="mono">2026-11-15T14:09:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period; duplicate id conflict</td></tr><tr><td>ledger</td><td class="mono">JE-90036</td><td class="num">50.00</td><td class="mono">2026-11-16T14:10:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period; duplicate id conflict</td></tr></tbody></table></div></details><details><summary><span class="key">W-10037</span> <span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> Unknown amount</span></summary><p>W-10037: Unknown amount. Amounts are withheld until the issue is resolved.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Lines for key W-10037"><table><thead><tr><th scope="col">Source</th><th scope="col">Line ID</th><th scope="col" class="num">Amount</th><th scope="col">Timestamp as received</th><th scope="col">Window</th></tr></thead><tbody><tr><td>processor net</td><td class="mono">4000000000000052</td><td class="num">27.50</td><td class="mono">2026-11-20T13:02:00+00:00</td><td><span class="glyph" aria-hidden="true">●</span> in period</td></tr><tr><td>ledger</td><td class="mono">JE-00048</td><td class="num">unavailable</td><td class="mono">2026-11-20T18:19:00+05:00</td><td><span class="glyph" aria-hidden="true">●</span> in period; amount unknown</td></tr></tbody></table></div></details><!-- /static:recon-sample-exceptions -->
+    </div>
+  </section>
+
+  <section aria-labelledby="how-h" class="panel">
+    <h2 id="how-h">How this page computes</h2>
+    <p>Every number here is <strong>computed in your browser</strong> by <a href="../js/recon-core.js">js/recon-core.js</a>, a port of the written rules in the source repo. It parses decimal strings into integer cents (no floats), keeps IDs as strings, aggregates lines per key before comparing, and never calls a key clean because totals agree. The parity tests in <a href="https://github.com/HafizZain502/analytics-playground/blob/main/tests/recon.test.mjs">tests/recon.test.mjs</a> check every key, line, status count and total against the fixture exported by the Python and SQLite workflow. The text you see without JavaScript was written from the same functions at build time.</p>
+    <h3>Source files</h3>
+    <ul>
+      <li><a href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/docs/rules.md">docs/rules.md</a>: the matching rules this page follows</li>
+      <li><a href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/sql/01_line_audit.sql">sql/01_line_audit.sql</a> and <a href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/sql/02_key_result.sql">sql/02_key_result.sql</a>: line audit and key status in SQLite</li>
+      <li><a href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/tests/test_demonstrations.py">tests/test_demonstrations.py</a>: the two demonstrations as Python tests</li>
+      <li><a href="https://github.com/HafizZain502/reconciliation-workbench/blob/main/docs/metric-definition.md">docs/metric-definition.md</a>: what "reconciled" means here</li>
+      <li><a href="../data/reconciliation.json">data/reconciliation.json</a>: the example inputs and expected outputs (copied from the source repo; see <a href="../data/manifest.json">data/manifest.json</a> for the revision)</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>All data on this site is synthetic and fictional. Nothing here queries a production system, and the pages make no requests outside this site.</p>
+    <p>Fixture revisions: <span id="revisions"><a href="../data/manifest.json">data/manifest.json</a></span>.</p>
+    <p>Built by <a href="https://zainwaheed.com/">Zain Waheed</a>. Source: <a href="https://github.com/HafizZain502/analytics-playground">analytics-playground</a>.</p>
+  </div>
+</footer>
+<script type="module" src="../js/recon-page.js"></script>
+</body>
+</html>

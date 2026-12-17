@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring: did west load? · Analytics playground</title>
+<meta name="description" content="Step through a simulated morning of data loads, remove a region, pause and retry, and verify recovery. Synthetic data.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="3" y1="20" x2="25" y2="8" stroke="currentColor" stroke-width="1.5" opacity=".45"/><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="11" cy="16" r="2.2" fill="currentColor"/><circle cx="17" cy="13" r="2.2" fill="currentColor"/><circle cx="22" cy="20" r="2.6" fill="#B4532A"/></svg><span>Analytics playground<small>Three decisions, three datasets</small></span></a>
+    <nav aria-label="Experiments">
+      <ul class="switcher">
+        <li><a href="../reconciliation/">Reconciliation</a></li>
+        <li><a href="../retention/">Retention</a></li>
+        <li><a href="../monitoring/" aria-current="page">Monitoring</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow">Experiment 3 of 3 · Monitoring</p>
+  <h1 id="mon-question"><!-- static:mon-question -->The job reported success at 06:15, but did west load?<!-- /static:mon-question --></h1>
+  <p class="lede">Fernhill Provisions (fictional) loads daily sales for four regions. The load for 16 Nov is due at 06:00 New York time with 15 minutes of grace.</p>
+  <ul class="labels" aria-label="About the data">
+    <li class="tag">Synthetic data</li>
+    <li class="tag live">Checks, causes and incidents computed in your browser</li>
+    <li class="tag pre">Region counts and row-level checks precomputed from the Python repo</li>
+  </ul>
+  <div class="toolbar">
+    <a class="btn" href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/sql/checks/partition_presence.sql">View source <span class="small muted file">(sql/checks/partition_presence.sql)</span></a>
+    <button type="button" class="btn needs-js" id="reset" hidden>Reset</button>
+    <a class="btn" href="../data/monitoring.json" download="monitoring-example.json">Download example <span class="small muted">(JSON)</span></a>
+  </div>
+  <p id="load-error" class="callout bad" hidden role="alert">The example data could not be loaded (<span data-msg></span>). The text below still shows the headline morning.</p>
+
+  <form id="scenario-form" class="needs-js" hidden onsubmit="return false">
+    <fieldset>
+      <legend>Remove a region</legend>
+      <div class="choices" id="region-choices"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Or try another morning</legend>
+      <div class="choices" id="other-choices"></div>
+    </fieldset>
+  </form>
+
+  <div class="needs-js" hidden>
+    <div class="stepper">
+      <button type="button" class="btn" id="prev" aria-label="Previous step">&larr;</button>
+      <label for="step" class="visually-hidden">Step through the simulated morning</label>
+      <input type="range" id="step" min="1" max="9" step="1" value="5">
+      <button type="button" class="btn" id="next" aria-label="Next step">&rarr;</button>
+      <button type="button" class="btn" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn primary" id="verify">Verify recovery</button>
+    </div>
+  </div>
+
+  <figure id="mon-figure">
+    <!-- static:mon-timeline --><svg class="chart" viewBox="0 0 360 84" role="img" aria-labelledby="tl-title tl-desc"><title id="tl-title">Simulated morning</title><desc id="tl-desc">Step 5 of 9, 06:14 EST: Pending. Deadline 06:15. Incidents opened so far: 0.</desc><line x1="14" y1="44" x2="346" y2="44" class="axis" stroke-width="1.5"/><line x1="272.22222222222223" y1="14" x2="272.22222222222223" y2="58" class="stroke-ink" stroke-dasharray="3 3" stroke-width="1"/><text x="272.22222222222223" y="10" font-size="11" text-anchor="middle" class="muted-text">deadline 06:15</text><circle cx="14" cy="44" r="4" class="fill-surface stroke-ink" stroke-width="1.5"/><circle cx="73.02222222222223" cy="44" r="4" class="fill-surface stroke-ink" stroke-width="1.5"/><circle cx="102.53333333333333" cy="44" r="4" class="fill-surface stroke-ink" stroke-width="1.5"/><circle cx="146.8" cy="44" r="4" class="fill-surface stroke-ink" stroke-width="1.5"/><circle cx="264.84444444444443" cy="44" r="4" class="fill-surface stroke-ink" stroke-width="1.5"/><circle cx="272.22222222222223" cy="44" r="3" class="fill-surface stroke-ink" stroke-width="1" opacity="0.5"/><circle cx="309.1111111111111" cy="44" r="3" class="fill-surface stroke-ink" stroke-width="1" opacity="0.5"/><circle cx="323.8666666666667" cy="44" r="3" class="fill-surface stroke-ink" stroke-width="1" opacity="0.5"/><circle cx="346" cy="44" r="3" class="fill-surface stroke-ink" stroke-width="1" opacity="0.5"/><circle cx="264.84444444444443" cy="44" r="9" fill="none" class="stroke-ink" stroke-width="2"/><text x="264.84444444444443" y="74" font-size="13" font-weight="600" text-anchor="middle">06:14 EST</text><text x="14" y="74" font-size="11" class="muted-text">05:40</text><text x="346" y="74" font-size="11" text-anchor="end" class="muted-text">06:25</text></svg><!-- /static:mon-timeline -->
+    <figcaption>Each mark is one delivery of log lines. Hollow circle: pending. Rust square: incident open. Teal dot: healthy. The shaded band is the time an incident stayed open.</figcaption>
+  </figure>
+
+  <h2 class="visually-hidden">State at this step</h2>
+  <div class="grid-2">
+    <div>
+      <div id="mon-status" aria-live="polite">
+        <!-- static:mon-status --><p class="mono small muted">Step 5 of 9 · 06:14 EST · 2026-11-17T11:14:00Z</p><p class="status-line"><strong class="status-word "><span class="glyph" aria-hidden="true">○</span> Pending</strong></p><ul class="stats"><li class="stat"><span class="k">Incidents opened</span><span class="v">0</span></li><li class="stat"><span class="k">Alerts in outbox</span><span class="v">0</span></li></ul><h3 class="small">Cause</h3><p class="small">No cause yet: the success marker has not arrived and the deadline (06:15 EST) has not passed, so partial data is expected and not judged.</p><!-- /static:mon-status -->
+      </div>
+      <h3>Regions</h3>
+      <ul class="regions" id="mon-regions">
+        <!-- static:mon-regions --><li class="region"><span class="name"><span>east</span><span class="small">✓ loaded</span></span><span class="line">100 / 100 rows</span><span class="line">8,892.88 / 8,892.88 USD</span></li><li class="region"><span class="name"><span>north</span><span class="small">✓ loaded</span></span><span class="line">120 / 120 rows</span><span class="line">11,404.88 / 11,404.88 USD</span></li><li class="region"><span class="name"><span>south</span><span class="small">✓ loaded</span></span><span class="line">95 / 95 rows</span><span class="line">9,791.46 / 9,791.46 USD</span></li><li class="region problem"><span class="name"><span>west</span><span class="small bad-text">✕ missing</span></span><span class="line">0 / 80 rows</span><span class="line">0.00 / 7,424.80 USD</span></li><!-- /static:mon-regions -->
+      </ul>
+    </div>
+    <div>
+      <h3>Checks at this step</h3>
+      <ul class="checks" id="mon-checks">
+        <!-- static:mon-checks --><li><span class="status-word "><span class="glyph" aria-hidden="true">○</span> pending</span><span>Freshness (success marker by 06:15)</span></li><li><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> pass</span><span>Source manifest present</span></li><li><span class="status-word bad"><span class="glyph" aria-hidden="true">✕</span> fail</span><span>All four partitions present (west)</span></li><li><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> pass</span><span>Row counts match the manifest</span></li><li><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> pass</span><span>Order IDs unique <span class="small muted">[precomputed]</span></span></li><li><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> pass</span><span>Business fields not null <span class="small muted">[precomputed]</span></span></li><li><span class="status-word ok"><span class="glyph" aria-hidden="true">✓</span> pass</span><span>Control totals within tolerance</span></li><!-- /static:mon-checks -->
+      </ul>
+      <div id="mon-verify" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="log-h" class="panel">
+    <h2 id="log-h">Event log</h2>
+    <p class="small muted needs-js" hidden>Lines appear as the simulated clock reaches them. The highlighted line is the current step.</p>
+    <p class="small muted no-js-only">The whole morning, in delivery order.</p>
+    <div id="mon-log">
+      <!-- static:mon-log --><ol class="log"><li><time datetime="2026-11-17T10:40:00Z">05:40 EST</time><div><p class="what">source manifest published (4 regions, 395 rows expected)</p><p class="outcome">Pending: no success marker yet. Deadline 06:15 EST.</p></div></li><li><time datetime="2026-11-17T10:48:00Z">05:48 EST</time><div><p class="what">north partition loaded: 120 rows (load a)</p><p class="outcome">Pending: no success marker yet. Deadline 06:15 EST.</p></div></li><li><time datetime="2026-11-17T10:52:00Z">05:52 EST</time><div><p class="what">south partition loaded: 95 rows (load a)</p><p class="outcome">Pending: no success marker yet. Deadline 06:15 EST.</p></div></li><li><time datetime="2026-11-17T10:58:00Z">05:58 EST</time><div><p class="what">east partition loaded: 100 rows (load a)</p><p class="outcome">Pending: no success marker yet. Deadline 06:15 EST.</p></div></li><li><time datetime="2026-11-17T11:14:00Z">06:14 EST</time><div><p class="what">scheduled status check</p><p class="outcome">Pending: no success marker yet. Deadline 06:15 EST.</p></div></li><li class="alert"><time datetime="2026-11-17T11:15:00Z">06:15 EST</time><div><p class="what">success marker received (run r1)</p><p class="outcome">Opened DQ-daily_sales-20261116-01: West partition missing. One alert written to the local outbox.<br><span class="bad-text small"><span aria-hidden="true">✉</span> Alert: [06:15 EST] DQ-daily_sales-20261116-01 opened for daily_sales 2026-11-16: partition_missing:west</span></p></div></li><li><time datetime="2026-11-17T11:20:00Z">06:20 EST</time><div><p class="what">success marker received (run r1)</p><p class="outcome">DQ-daily_sales-20261116-01 still open with the same cause. No new alert.</p></div></li><li><time datetime="2026-11-17T11:22:00Z">06:22 EST</time><div><p class="what">west partition loaded: 56 rows (load b)</p><p class="outcome">DQ-daily_sales-20261116-01 still open; the cause is now: West row count does not match the manifest; West control total outside tolerance. No new alert.</p></div></li><li class="alert"><time datetime="2026-11-17T11:25:00Z">06:25 EST</time><div><p class="what">west partition loaded: 80 rows (load c)<br>success marker received (run r2)</p><p class="outcome">DQ-daily_sales-20261116-01 resolved: all four partitions present, row counts and control totals match. Recovery alert written.<br><span class="bad-text small"><span aria-hidden="true">✉</span> Recovery alert: [06:25 EST] DQ-daily_sales-20261116-01 resolved for daily_sales 2026-11-16: all checks passed</span></p></div></li></ol><!-- /static:mon-log -->
+    </div>
+  </section>
+
+  <section aria-labelledby="all-h" class="panel">
+    <h2 id="all-h">All thirteen mornings</h2>
+    <!-- static:mon-digest --><ul><li><strong>Deadline on the fall-back morning (1 Nov 2026, EST resumes).</strong> Is the 06:15 local deadline computed in the right UTC offset? 1 incident (No success marker by the 06:15 deadline (freshness missed)), 2 alerts, ends healthy.</li><li><strong>Deadline on the spring-forward morning (8 Mar 2026, EDT begins).</strong> Is the 06:15 local deadline computed in the right UTC offset? 1 incident (No success marker by the 06:15 deadline (freshness missed)), 2 alerts, ends healthy.</li><li><strong>A late order near midnight belongs to the previous local day.</strong> An order stamped 04:58 UTC on 17 Nov arrives late. Which day is it? 1 incident (East row count does not match the manifest; East control total outside tolerance), 2 alerts, ends healthy.</li><li><strong>Contrast: four regions present, east has 1 row of 100.</strong> All four partitions exist. Is the day complete? 1 incident (East row count does not match the manifest; East control total outside tolerance), 2 alerts, ends healthy.</li><li><strong>Source manifest unavailable.</strong> All four regions loaded, but there is nothing to count them against. 1 incident (Source manifest unavailable, so counts cannot be checked), 2 alerts, ends healthy.</li><li><strong>East region missing at the success marker.</strong> The job reported success at 06:15, but did east load? 1 incident (East partition missing), 2 alerts, ends healthy.</li><li><strong>North region missing at the success marker.</strong> The job reported success at 06:15, but did north load? 1 incident (North partition missing), 2 alerts, ends healthy.</li><li><strong>South region missing at the success marker.</strong> The job reported success at 06:15, but did south load? 1 incident (South partition missing), 2 alerts, ends healthy.</li><li><strong>West region missing at the success marker.</strong> The job reported success at 06:15, but did west load? 1 incident (West partition missing), 2 alerts, ends healthy.</li><li><strong>Baseline: every region loads before the deadline.</strong> What does a normal morning look like? No incident; ends healthy.</li><li><strong>Out-of-order log lines in one delivery.</strong> The success line is written before the west load line. Is west missing? No incident; ends healthy.</li><li><strong>Upstream job paused after two regions, then retried.</strong> Nothing failed loudly. When should someone be told? 1 incident (No success marker by the 06:15 deadline (freshness missed)), 2 alerts, ends healthy.</li><li><strong>Planned closure: zero sales in every region.</strong> Every partition is empty. Is that an outage? No incident; ends healthy.</li></ul><!-- /static:mon-digest -->
+  </section>
+
+  <section aria-labelledby="how-h" class="panel">
+    <h2 id="how-h">How this page computes</h2>
+    <p>The Python engine in the source repo replays each morning's log lines with a simulated clock. It orders and batches them, and records the region counts and totals after every batch. Those per-step aggregates, and the two checks that need individual rows (unique order IDs, non-null fields), are <strong>precomputed from the Python repo</strong>.</p>
+    <p>From those inputs, <a href="../js/monitoring-core.js">js/monitoring-core.js</a> <strong>computes in your browser</strong> the freshness, manifest, partition, row-count and control-total checks, the decision and its causes, and the incident lifecycle: IDs, opened and resolved alerts, and no duplicate alert on a repeat. <a href="https://github.com/HafizZain502/analytics-playground/blob/main/tests/monitoring.test.mjs">tests/monitoring.test.mjs</a> checks every step of all 13 mornings against the Python output. No message is sent anywhere: alerts are rows in a simulated outbox.</p>
+    <h3>Source files</h3>
+    <ul>
+      <li><a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/docs/rules.md">docs/rules.md</a>: checks, decision and incident rules</li>
+      <li><a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/sql/checks/partition_presence.sql">sql/checks/partition_presence.sql</a>, <a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/sql/checks/source_counts.sql">source_counts.sql</a> and <a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/sql/checks/reconciliation.sql">reconciliation.sql</a>: the checks in SQLite</li>
+      <li><a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/dqlab/engine.py">dqlab/engine.py</a>: ordering, batching and incidents</li>
+      <li><a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/docs/runbook.md">docs/runbook.md</a>: what an operator does with each cause</li>
+      <li><a href="https://github.com/HafizZain502/data-quality-incident-lab/blob/main/tests/test_demo.py">tests/test_demo.py</a>: the headline morning as Python tests</li>
+      <li><a href="../data/monitoring.json">data/monitoring.json</a>: every morning, step by step (copied from the source repo; see <a href="../data/manifest.json">data/manifest.json</a> for the revision)</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>All data on this site is synthetic and fictional. Nothing here queries a production system, and the pages make no requests outside this site.</p>
+    <p>Fixture revisions: <span id="revisions"><a href="../data/manifest.json">data/manifest.json</a></span>.</p>
+    <p>Built by <a href="https://zainwaheed.com/">Zain Waheed</a>. Source: <a href="https://github.com/HafizZain502/analytics-playground">analytics-playground</a>.</p>
+  </div>
+</footer>
+<script type="module" src="../js/monitoring-page.js"></script>
+</body>
+</html>

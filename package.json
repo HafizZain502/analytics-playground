@@ -1,0 +1,12 @@
+{
+  "name": "analytics-playground",
+  "private": true,
+  "description": "Three decisions, three datasets: browser companions for reconciliation, retention and data-quality monitoring, on synthetic data.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/",
+    "build:static": "node scripts/build-static.mjs",
+    "sync:fixtures": "node scripts/sync-fixtures.mjs"
+  }
+}

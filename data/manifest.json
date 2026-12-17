@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "note": "Fixtures copied unchanged from the source repositories by scripts/sync-fixtures.mjs. Do not edit the copies; re-export in the source repo and run the script again.",
+  "sync_command": "node scripts/sync-fixtures.mjs",
+  "sources": [
+    {
+      "repository": "reconciliation-workbench",
+      "url": "https://github.com/HafizZain502/reconciliation-workbench",
+      "revision": "7b878efe696b69d00170df90e4e35e19059af186",
+      "fixture_source": "data/playground/reconciliation.json",
+      "fixture": "data/reconciliation.json",
+      "fixture_sha256": "76ef8329211eece502cd55be5251aa6bffd5a274a6a426e9aa56ab5c80ba619c",
+      "source_manifest": "data/playground/manifest.json",
+      "manifest_copy": "data/sources/reconciliation-workbench.manifest.json",
+      "manifest_sha256": "ad7df547a26e6ab785270ba76e543a149b17501f89709dec59a8993107ac0236",
+      "rules": "docs/rules.md",
+      "refresh_command": "python scripts/export_playground.py"
+    },
+    {
+      "repository": "retention-cohort-lab",
+      "url": "https://github.com/HafizZain502/retention-cohort-lab",
+      "revision": "136698a1f34fcf35a34a890c6df8329dfbfb1876",
+      "fixture_source": "data/playground/retention.json",
+      "fixture": "data/retention.json",
+      "fixture_sha256": "2141d6a3e376dc7a214545fa1fe022bef1790296c81c71bc41df76d22d4da168",
+      "source_manifest": "data/playground/manifest.json",
+      "manifest_copy": "data/sources/retention-cohort-lab.manifest.json",
+      "manifest_sha256": "7b58f11546eed1c06edd6900d9dc0a0efa83238ae50043579a8d03a2e1032da0",
+      "rules": "docs/rules.md",
+      "refresh_command": "python -m retention_lab.generate && python -m retention_lab.results"
+    },
+    {
+      "repository": "data-quality-incident-lab",
+      "url": "https://github.com/HafizZain502/data-quality-incident-lab",
+      "revision": "e7a4b4b0dd081f8f725bceb8a5f8ab312efa2d7c",
+      "fixture_source": "data/playground/monitoring.json",
+      "fixture": "data/monitoring.json",
+      "fixture_sha256": "0e0ef3927af9692e2f6eae524d0232042a7eb51d9d559e68d10f207821f950c6",
+      "source_manifest": "data/playground/manifest.json",
+      "manifest_copy": "data/sources/data-quality-incident-lab.manifest.json",
+      "manifest_sha256": "6618acf50997b25097c632c3cd3891953458cb440176c25a6bd3ca6dc397961f",
+      "rules": "docs/rules.md",
+      "refresh_command": "python -m dqlab export-playground"
+    }
+  ]
+}
